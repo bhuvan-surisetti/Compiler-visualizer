@@ -1,0 +1,136 @@
+@import "tailwindcss";
+
+@theme {
+  --color-primary: #000000;
+  --color-primary-dark: #1d1d1f;
+  --color-primary-light: #86868b;
+  --color-success: #10b981;
+  --color-error: #e30000;
+  --color-warning: #f5a623;
+  --color-bg-base: #ffffff;
+  --color-bg-surface: #f5f5f7;
+  --color-bg-card: #ffffff;
+  --color-bg-border: #e5e5e7;
+  --color-bg-hover: #f5f5f7;
+  --color-text-primary: #1d1d1f;
+  --color-text-secondary: #515154;
+  --color-text-muted: #86868b;
+  --color-text-accent: #0071e3;
+  --font-family-sans: 'Inter', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --font-family-mono: 'SF Mono', 'JetBrains Mono', Menlo, monospace;
+}
+
+/* ── Global Resets ──────────────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body, #root {
+  height: 100%;
+  font-family: var(--font-family-sans);
+  background-color: var(--color-bg-base);
+  color: var(--color-text-primary);
+  overflow: hidden; /* Lock the viewport to prevent browser scroll shifting */
+}
+
+/* ── Custom scrollbar ───────────────────────────────────────────────────── */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: var(--color-bg-surface); }
+::-webkit-scrollbar-thumb { background: var(--color-bg-border); border-radius: 999px; }
+::-webkit-scrollbar-thumb:hover { background: var(--color-primary-light); }
+
+/* ── Glass card ─────────────────────────────────────────────────────────── */
+.glass {
+  background: rgba(255, 255, 255, 0.7);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(229, 229, 231, 0.6);
+  border-radius: 12px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.03), inset 0 1px 0 rgba(255,255,255,0.8);
+}
+
+/* ── Stage glow effects ─────────────────────────────────────────────────── */
+.stage-active { box-shadow: 0 0 0 1.5px var(--color-primary), 0 2px 12px rgba(0,0,0,0.06); }
+.stage-done   { box-shadow: 0 0 0 1.5px var(--color-success), 0 2px 10px rgba(16,185,129,0.08); }
+.stage-error  { box-shadow: 0 0 0 1.5px var(--color-error), 0 2px 10px rgba(227,0,0,0.08); }
+
+/* ── Token type badges ──────────────────────────────────────────────────── */
+.badge-keyword    { background: rgba(255,123,114,0.08); color: #cf222e; border: 1px solid rgba(207,34,46,0.15); }
+.badge-identifier { background: rgba(9,105,218,0.06); color: #0969da; border: 1px solid rgba(9,105,218,0.15); }
+.badge-constant   { background: rgba(5,150,105,0.06); color: #059669; border: 1px solid rgba(5,150,105,0.15); }
+.badge-operator   { background: rgba(217,119,6,0.06); color: #d97706; border: 1px solid rgba(217,119,6,0.15); }
+.badge-separator  { background: rgba(102,109,117,0.06); color: #666d75; border: 1px solid rgba(102,109,117,0.15); }
+.badge-comment    { background: rgba(142,150,157,0.06); color: #8e969d; border: 1px solid rgba(142,150,157,0.15); }
+
+/* ── Code / mono text ───────────────────────────────────────────────────── */
+.mono { font-family: var(--font-family-mono); }
+
+/* ── Shimmer loading ────────────────────────────────────────────────────── */
+@keyframes shimmer {
+  0%   { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+.shimmer {
+  background: linear-gradient(90deg,
+    rgba(0,0,0,0.02) 25%,
+    rgba(0,0,0,0.05) 50%,
+    rgba(0,0,0,0.02) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.6s infinite;
+}
+
+/* ── Animated gradient border ───────────────────────────────────────────── */
+@keyframes borderRotate {
+  from { --angle: 0deg; }
+  to   { --angle: 360deg; }
+}
+
+/* ── React Flow overrides ───────────────────────────────────────────────── */
+.react-flow__background { background: #ffffff !important; }
+.react-flow__edge-path  { stroke: #94A3B8 !important; stroke-width: 1.5px !important; stroke-linecap: round; }
+.react-flow__controls   { background: #ffffff !important; border: 1px solid #E5E5E5 !important; border-radius: 8px; box-shadow: 0 1px 6px rgba(0,0,0,0.06) !important; }
+.react-flow__controls-button { background: #ffffff !important; border-color: #E5E5E5 !important; color: #555555 !important; }
+.react-flow__controls-button:hover { background: #FAFAFA !important; color: #111111 !important; }
+.react-flow__minimap    { background: #FAFAFA !important; border: 1px solid #E5E5E5 !important; border-radius: 8px; }
+.react-flow__node       { font-family: var(--font-family-sans); }
+/* Make handles invisible but keep them functional for edge routing */
+.react-flow__handle { opacity: 0 !important; width: 4px !important; height: 4px !important; }
+
+/* ── Highlight in editor (via decoration) ───────────────────────────────── */
+.editor-token-highlight {
+  background: rgba(59, 130, 246, 0.25);
+  border-radius: 2px;
+}
+
+/* ── Table styles ───────────────────────────────────────────────────────── */
+.cv-table { width: 100%; border-collapse: collapse; }
+.cv-table th {
+  background: rgba(28, 33, 40, 0.9);
+  color: #8b949e;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  padding: 10px 14px;
+  text-align: left;
+  border-bottom: 1px solid #30363d;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+.cv-table td {
+  padding: 10px 14px;
+  border-bottom: 1px solid rgba(48,54,61,0.5);
+  font-size: 13px;
+  vertical-align: middle;
+}
+.cv-table tr:hover td { background: rgba(33,38,45,0.8); cursor: pointer; }
+.cv-table tr:last-child td { border-bottom: none; }
+
+/* ── TAC syntax highlighting ────────────────────────────────────────────── */
+.tac-line { font-family: 'JetBrains Mono', monospace; font-size: 13px; line-height: 1.6; }
+.tac-label { color: #F59E0B; font-weight: 600; }
+.tac-temp  { color: #60A5FA; }
+.tac-op    { color: #F87171; }
+.tac-ident { color: #34D399; }
+.tac-num   { color: #a5d6ff; }
+.tac-comment { color: #6e7681; font-style: italic; }
+.tac-keyword { color: #c084fc; font-weight: 600; }

@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CoreCompiler Test Suite Runner</title>
+  <style>
+    body {
+      background-color: #070a13;
+      color: #f1f5f9;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      margin: 0;
+      padding: 40px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+    }
+    .test-card {
+      background-color: rgba(22, 31, 54, 0.7);
+      border: 1px solid #1e2942;
+      border-radius: 12px;
+      padding: 30px;
+      width: 100%;
+      max-width: 750px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    }
+    h1 {
+      margin-top: 0;
+      font-size: 1.8rem;
+      background: linear-gradient(135deg, #f1f5f9 30%, #06b6d4 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .summary-bar {
+      display: flex;
+      gap: 16px;
+      margin: 20px 0;
+      padding: 12px 16px;
+      background: #0d1324;
+      border-radius: 8px;
+      border: 1px solid #1e2942;
+    }
+    .summary-item {
+      font-size: 0.9rem;
+    }
+    .summary-item strong {
+      font-size: 1.1rem;
+    }
+    .passed { color: #22c55e; }
+    .failed { color: #ef4444; }
+    .info { color: #06b6d4; }
+    .log-display {
+      background: #090c14;
+      border: 1px solid #1e2942;
+      border-radius: 8px;
+      padding: 16px;
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 0.88rem;
+      line-height: 1.6;
+      max-height: 450px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+    }
+    .log-line {
+      margin-bottom: 6px;
+      border-bottom: 1px solid rgba(255,255,255,0.02);
+      padding-bottom: 4px;
+    }
+    .btn {
+      display: inline-block;
+      text-decoration: none;
+      background: linear-gradient(135deg, #6366f1 0%, #a855f7 100%);
+      color: #fff;
+      padding: 10px 20px;
+      border-radius: 8px;
+      font-weight: 500;
+      font-size: 0.9rem;
+      margin-top: 20px;
+      transition: all 0.25s ease;
+    }
+    .btn:hover {
+      box-shadow: 0 0 15px rgba(99, 102, 241, 0.4);
+      filter: brightness(1.1);
+    }
+  </style>
+</head>
+<body>
+  <div class="test-card">
+    <h1>CoreCompiler Test Runner <span>🤖</span></h1>
+    
+    <div class="summary-bar">
+      <div class="summary-item">Passed: <strong class="passed" id="passed-count">0</strong></div>
+      <div class="summary-item">Failed: <strong class="failed" id="failed-count">0</strong></div>
+      <div class="summary-item">Total Assertions: <strong id="total-count">0</strong></div>
+    </div>
+
+    <div class="log-display" id="log-display">Running test execution log...</div>
+    
+    <a href="index.html" class="btn">← Back to Workspace</a>
+  </div>
+
+  <script type="module">
+    import { runTests } from './js/tests.js';
+
+    const logDisplay = document.getElementById('log-display');
+    const passedCount = document.getElementById('passed-count');
+    const failedCount = document.getElementById('failed-count');
+    const totalCount = document.getElementById('total-count');
+
+    // Create a custom logger
+    const lines = [];
+    const logger = {
+      success(msg) {
+        lines.push(`<div class="log-line passed">[✓] ${msg}</div>`);
+        this.update();
+      },
+      error(msg) {
+        lines.push(`<div class="log-line failed">[✗] ${msg}</div>`);
+        this.update();
+      },
+      info(msg) {
+        lines.push(`<div class="log-line info">[i] ${msg}</div>`);
+        this.update();
+      },
+      update() {
+        logDisplay.innerHTML = lines.join('');
+        logDisplay.scrollTop = logDisplay.scrollHeight;
+      }
+    };
+
+    setTimeout(() => {
+      logDisplay.innerHTML = '';
+      const summary = runTests(logger);
+      passedCount.textContent = summary.passed;
+      failedCount.textContent = summary.failed;
+      totalCount.textContent = summary.passed + summary.failed;
+    }, 500);
+  </script>
+</body>
+</html>

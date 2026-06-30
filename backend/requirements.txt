@@ -1,0 +1,4 @@
+flask==3.0.3
+flask-cors==4.0.1
+ply==3.11
+networkx==3.3

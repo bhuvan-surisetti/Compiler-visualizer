@@ -1,0 +1,12 @@
+{
+  "name": "compiler-visualizer",
+  "version": "1.0.0",
+  "description": "C-Subset (Mini-C) Compiler and Execution Visualizer",
+  "main": "index.html",
+  "scripts": {
+    "dev": "vite --port 8000 --host"
+  },
+  "devDependencies": {
+    "vite": "^5.2.0"
+  }
+}

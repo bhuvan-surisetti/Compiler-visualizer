@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CoreCompiler - Interactive Mini-C Compiler Visualizer</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>⚡</text></svg>">
+</head>
+<body>
+  <!-- Header / Controls -->
+  <header>
+    <div class="brand">
+      <h1>CoreCompiler <span>Mini-C</span></h1>
+      <p>Interactive step-by-step C-Subset compiler visualizer & optimizer</p>
+    </div>
+    
+    <div class="controls-container">
+      <div class="template-selector">
+        <label for="template-select">Presets:</label>
+        <select id="template-select">
+          <option value="factorial">Factorial Calculator (C code)</option>
+          <option value="fibonacci">Fibonacci Iteration (C code)</option>
+          <option value="optimization">Optimization Demo (C folding)</option>
+          <option value="dead-code">Dead Code / Post-Return DCE (C code)</option>
+          <option value="syntax-error">Syntax Error (C validator)</option>
+          <option value="semantic-error">Semantic Type/Scoping Warnings (C code)</option>
+        </select>
+      </div>
+      
+      <div class="speed-control">
+        <span>Step Speed:</span>
+        <input type="range" id="speed-slider" min="200" max="2000" value="800" step="100">
+        <span id="speed-value">0.8s</span>
+      </div>
+
+      <div class="button-group">
+        <button class="btn btn-success" id="btn-run">
+          <span class="icon">▶</span> Full Compile
+        </button>
+        <button class="btn btn-primary" id="btn-step">
+          <span class="icon">⏭</span> Step Through
+        </button>
+        <button class="btn" id="btn-reset">
+          <span class="icon">⟲</span> Reset
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Split Layout -->
+  <main>
+    <!-- Left Panel: Code Input & Console -->
+    <section class="left-panel">
+      <div class="panel-header">
+        <h2>Source Editor</h2>
+        <span id="editor-status" style="font-size: 0.75rem; color: var(--text-muted);">Ready</span>
+      </div>
+      
+      <div class="editor-container">
+        <!-- Line Numbers -->
+        <div class="line-numbers" id="editor-line-numbers">1</div>
+        
+        <!-- Textarea & Highlighter Layer -->
+        <div class="editor-wrapper">
+          <div class="active-line-marker" id="active-line-highlight"></div>
+          <div class="code-highlight-overlay" id="code-overlay"></div>
+          <textarea class="code-textarea" id="code-input" spellcheck="false" autocomplete="off" placeholder="Write TinyLang code here..."></textarea>
+        </div>
+      </div>
+      
+      <!-- Console Logs -->
+      <div class="console-container">
+        <div class="console-tabs">
+          <div class="console-tab active" id="tab-console-out">Console Output</div>
+          <div class="console-tab" id="tab-compiler-logs">Compiler Diagnostics</div>
+        </div>
+        <div class="console-content" id="console-display">
+          <div class="console-line console-info">CoreCompiler Visualizer initialized. Select a template and click "Full Compile" or "Step Through".</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right Panel: Visualization Tabs -->
+    <section class="right-panel">
+      <!-- Tabs Bar -->
+      <nav class="tabs-bar">
+        <button class="tab-btn active" data-tab="tab-pipeline">
+          <span>⚙</span> Pipeline Flow
+        </button>
+        <button class="tab-btn" data-tab="tab-lexer">
+          <span>🔎</span> Lexer (Tokens)
+        </button>
+        <button class="tab-btn" data-tab="tab-parser">
+          <span>🌳</span> Parser (AST)
+        </button>
+        <button class="tab-btn" data-tab="tab-symbols">
+          <span>📋</span> Symbol Table
+        </button>
+        <button class="tab-btn" data-tab="tab-tac">
+          <span>📜</span> Intermediate (TAC)
+        </button>
+        <button class="tab-btn" data-tab="tab-optimizer">
+          <span>⚡</span> Optimizer
+        </button>
+      </nav>
+
+      <!-- Tab Content Area -->
+      
+      <!-- 1. Pipeline Flow Tab -->
+      <div class="tab-content active" id="tab-pipeline">
+        <div class="pipeline-flow">
+          <div class="pipeline-node" id="pipe-src" class="completed">
+            <h3>Source Code Input</h3>
+            <p>TinyLang string expression</p>
+          </div>
+          <div class="pipeline-arrow" id="arrow-lexer">↓</div>
+          
+          <div class="pipeline-node" id="pipe-lexer">
+            <h3>Lexical Analysis (Lexer)</h3>
+            <p>Character stream to token array</p>
+          </div>
+          <div class="pipeline-arrow" id="arrow-parser">↓</div>
+          
+          <div class="pipeline-node" id="pipe-parser">
+            <h3>Syntactic Analysis (Parser)</h3>
+            <p>Token validation & AST Generation</p>
+          </div>
+          <div class="pipeline-arrow" id="arrow-semantic">↓</div>
+          
+          <div class="pipeline-node" id="pipe-semantic">
+            <h3>Semantic Analysis & Symbol Table</h3>
+            <p>Scope analysis & Static type check</p>
+          </div>
+          <div class="pipeline-arrow" id="arrow-optimizer">↓</div>
+          
+          <div class="pipeline-node" id="pipe-optimizer">
+            <h3>AST & TAC Optimization</h3>
+            <p>Folding and Dead Code Elimination</p>
+          </div>
+          <div class="pipeline-arrow" id="arrow-codegen">↓</div>
+          
+          <div class="pipeline-node" id="pipe-codegen">
+            <h3>Code Generation (CodeGen)</h3>
+            <p>Intermediate Representation (TAC)</p>
+          </div>
+          <div class="pipeline-arrow" id="arrow-execution">↓</div>
+          
+          <div class="pipeline-node" id="pipe-execution">
+            <h3>AST Interpretation (Execution)</h3>
+            <p>Run program and capture print outputs</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. Lexer / Token Matrix Tab -->
+      <div class="tab-content" id="tab-lexer">
+        <div class="lexer-layout">
+          <div class="table-wrapper">
+            <table class="lexer-table" id="token-table">
+              <thead>
+                <tr>
+                  <th>Index</th>
+                  <th>Type</th>
+                  <th>Value</th>
+                  <th>Line</th>
+                  <th>Column</th>
+                  <th>Index Range</th>
+                </tr>
+              </thead>
+              <tbody id="token-table-body">
+                <tr>
+                  <td colspan="6" style="text-align: center; color: var(--text-muted); padding: 40px;">No compilation results yet.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          
+          <div class="lexer-help-panel">
+            <h4>Lexical Specification</h4>
+            <p>The Lexer parses input text character-by-character matches against these specific regular expressions:</p>
+            
+            <div class="regex-rule">
+              <div class="regex-title"><span>Keywords</span> <span class="token-badge badge-keyword">int, float, void, return, if, else, while, print</span></div>
+              <div class="regex-expr">\b(int|float|void|return|if|else|while|print)\b</div>
+            </div>
+            <div class="regex-rule">
+              <div class="regex-title"><span>Identifiers</span> <span class="token-badge badge-identifier">Variable Name</span></div>
+              <div class="regex-expr">[a-zA-Z_][a-zA-Z0-9_]*</div>
+            </div>
+            <div class="regex-rule">
+              <div class="regex-title"><span>Numeric Literals</span> <span class="token-badge badge-number">Number</span></div>
+              <div class="regex-expr">[0-9]+(?:\.[0-9]+)?</div>
+            </div>
+            <div class="regex-rule">
+              <div class="regex-title"><span>Operators</span> <span class="token-badge badge-operator">Math</span></div>
+              <div class="regex-expr">[+\-*/%]</div>
+            </div>
+            <div class="regex-rule">
+              <div class="regex-title"><span>Comparisons</span> <span class="token-badge badge-comparison">Boolean Comparison</span></div>
+              <div class="regex-expr">== | != | &lt;= | &gt;= | &lt; | &gt;</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. Parser / AST Tab -->
+      <div class="tab-content" id="tab-parser">
+        <div class="tree-container-wrapper" id="ast-container">
+          <svg class="tree-canvas" id="ast-svg">
+            <g></g>
+          </svg>
+          
+          <div class="tree-controls">
+            <button class="tree-ctrl-btn" id="btn-zoom-in" title="Zoom In">+</button>
+            <button class="tree-ctrl-btn" id="btn-zoom-out" title="Zoom Out">-</button>
+            <button class="tree-ctrl-btn" id="btn-zoom-reset" title="Reset View">⟲</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4. Symbol Table Tab -->
+      <div class="tab-content" id="tab-symbols">
+        <div class="symbols-layout">
+          <div class="scopes-visualization" id="scopes-list">
+            <div style="color: var(--text-muted);">No symbols mapped yet.</div>
+          </div>
+          
+          <div class="symbols-table-wrapper">
+            <table class="symbols-table" id="symbols-table">
+              <thead>
+                <tr>
+                  <th>Scope Depth</th>
+                  <th>Identifier</th>
+                  <th>Declared Type</th>
+                  <th>Declared Line</th>
+                  <th>Value (Simulated)</th>
+                </tr>
+              </thead>
+              <tbody id="symbols-table-body">
+                <tr>
+                  <td colspan="5" style="text-align: center; color: var(--text-muted); padding: 40px;">No symbols found in current scope depth.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5. Intermediate Code (TAC) Tab -->
+      <div class="tab-content" id="tab-tac">
+        <div class="tac-layout">
+          <div class="tac-code-wrapper">
+            <div class="tac-code" id="tac-display">
+              <div style="text-align: center; color: var(--text-muted); padding: 40px; font-family: var(--font-sans);">Three Address Code (TAC) will appear here.</div>
+            </div>
+          </div>
+          
+          <div class="tac-help-panel">
+            <h4>Three-Address Code (TAC)</h4>
+            <p>TAC is a linearized form of AST that allows at most one operator on the right-hand side. It is the perfect bridge for compilers before generating machine/assembly instructions.</p>
+            
+            <div class="tac-explanation-card">
+              <strong>Quadruple Mappings:</strong>
+              <ul style="padding-left: 16px; margin-top: 8px; display: flex; flex-direction: column; gap: 4px;">
+                <li><code>t0 = x + y</code> (Binary)</li>
+                <li><code>t1 = -x</code> (Unary)</li>
+                <li><code>x = t0</code> (Assignment)</li>
+                <li><code>ifFalse t0 goto L1</code> (Branch)</li>
+                <li><code>goto L2</code> (Jump)</li>
+                <li><code>L1:</code> (Label)</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 6. Code Optimization Tab -->
+      <div class="tab-content" id="tab-optimizer">
+        <div class="optimizer-layout">
+          <div class="optimizer-metrics">
+            <div class="metric-card">
+              <div class="metric-label">Original AST Size</div>
+              <div class="metric-value" id="opt-metric-orig">0 nodes</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-label">Optimized AST Size</div>
+              <div class="metric-value" id="opt-metric-opt">0 nodes</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-label">AST Size Reduction</div>
+              <div class="metric-value" id="opt-metric-reduction" style="color: var(--neon-green);">0%</div>
+            </div>
+          </div>
+          
+          <div class="optimizer-comparison-grid">
+            <div class="compare-col">
+              <div class="compare-header">Unoptimized TAC</div>
+              <div class="compare-content" id="opt-display-orig">
+                <div style="color: var(--text-muted);">Compile code to see comparison.</div>
+              </div>
+            </div>
+            <div class="compare-col">
+              <div class="compare-header">Optimized TAC</div>
+              <div class="compare-content" id="opt-display-opt">
+                <div style="color: var(--text-muted);">Compile code to see comparison.</div>
+              </div>
+            </div>
+          </div>
+          
+          <div class="optimization-logs">
+            <div class="logs-header">Optimization Trace Log</div>
+            <div class="logs-list" id="opt-logs-display">
+              <div class="log-item">No optimizations run yet.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal Dialog for welcome/instructions -->
+  <div class="modal-overlay" id="intro-modal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Welcome to CoreCompiler!</h3>
+        <button class="close-modal-btn" id="close-modal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p>This interactive tool visualizes the complete compiler pipeline of <strong>Mini-C</strong>, a structured subset of C.</p>
+        <br>
+        <p><strong>Available Stages to Visualize:</strong></p>
+        <ul style="padding-left: 20px; margin-top: 8px; display: flex; flex-direction: column; gap: 4px;">
+          <li><strong>Lexer:</strong> Tokenizes typings (int, float, void) and returns.</li>
+          <li><strong>Parser:</strong> Validates functions (int main()) and declarations.</li>
+          <li><strong>Symbol Table:</strong> Checks explicit typings, declarations, and return mismatch.</li>
+          <li><strong>Optimizer:</strong> Constant folding and unreachable code elimination (DCE).</li>
+          <li><strong>CodeGen:</strong> Translates AST into Intermediate Three-Address Code (TAC).</li>
+        </ul>
+        <br>
+        <p>Choose a C preset from the top dropdown, click <strong>Step Through</strong> to debug line-by-line, or <strong>Full Compile</strong> to see all stages update instantly!</p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-primary" id="btn-modal-start">Get Started</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Javascript Modules -->
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
